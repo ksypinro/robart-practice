@@ -1,0 +1,17 @@
+# The only test of the practice repository. A line that says "fail" makes it red, for our own tests.
+name: Test
+
+on:
+  pull_request:
+
+permissions:
+  contents: read   # it runs code from pull requests, so it gets nothing else, and no secrets
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: "! grep -rx fail dummy/"
