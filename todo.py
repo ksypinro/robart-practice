@@ -2,6 +2,7 @@
 
 python3 todo.py add "Buy milk"
 python3 todo.py list
+python3 todo.py count
 python3 todo.py done 1
 python3 todo.py done 1 3
 python3 todo.py remove 1
@@ -55,11 +56,19 @@ def show(tasks):
     return "\n".join(lines) or "Nothing to do"
 
 
+def count(tasks):
+    """Say in one line how many tasks are open and how many are done."""
+    done = sum(task["done"] for task in tasks)
+    return f"{len(tasks) - done} open, {done} done"
+
+
 def main(words, file=FILE):
     """Carry out one command, and return what to print."""
     tasks = load(file)
     if words == ["list"]:
         return show(tasks)
+    if words == ["count"]:
+        return count(tasks)
     if len(words) == 2 and words[0] == "add":
         tasks = add(tasks, words[1])
     elif len(words) >= 2 and words[0] == "done" and all(word.isdigit() for word in words[1:]):
