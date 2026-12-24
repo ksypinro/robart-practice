@@ -31,7 +31,7 @@ class FileTest(unittest.TestCase):
         self.assertEqual(self.run_todo("work.json", "add", "Buy milk").stdout, "1. [ ] Buy milk\n")
         self.assertEqual(self.run_todo("work.json", "done", "1").stdout, "1. [x] Buy milk\n")
         self.assertEqual(self.run_todo("work.json", "list").stdout, "1. [x] Buy milk\n")
-        self.assertEqual(self.files(), ["work.json"])
+        self.assertEqual(self.files(), ["work.json", "work.json.bak"])
 
     def test_the_value_is_used_exactly_as_it_is(self):
         self.run_todo(" ~$HOME.json ", "add", "Buy milk")

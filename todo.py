@@ -46,22 +46,22 @@ def load(file):
         raise ValueError("todo.json is damaged. Move it away to start a new list") from None
 
 
-def save(tasks, file):
-    """Write the list to a temporary file next to it, and then put that file in its place in one step."""
-    target = Path(os.path.realpath(file))  # so that a symbolic link stays, and the file it points to is replaced
-    temp = target.with_name(target.name + ".tmp")
+def temporary(target):
+    return target.with_name(target.name + ".tmp")
+
+
+def replace_file(target, content, mode):
+    """Write content to a temporary file next to target, and then put that file in its place in one step.
+
+    content is text or bytes. With a mode, the file gets these permissions.
+    """
+    temp = temporary(target)
     try:
         temp.unlink(missing_ok=True)  # left behind by a crash
-        try:
-            mode = stat.S_IMODE(target.stat().st_mode)
-        except FileNotFoundError:
-            mode = None  # a new list
-        if mode is not None and not os.access(target, os.W_OK):
-            raise PermissionError  # os.replace would replace a write-protected file all the same
-        with temp.open("x") as out:
+        with temp.open("xb" if isinstance(content, bytes) else "x") as out:
             if mode is not None:
                 temp.chmod(mode)  # before the tasks are in it, so that a private list stays private
-            out.write(json.dumps(tasks, indent=2))
+            out.write(content)
             out.flush()
             os.fsync(out.fileno())
         os.replace(temp, target)
@@ -70,6 +70,26 @@ def save(tasks, file):
             temp.unlink(missing_ok=True)
         except OSError:
             pass  # the message about the list matters more
+        raise
+
+
+def save(tasks, file):
+    """Copy the old list, if there is one, to a backup with .bak behind its name, and then write the new list."""
+    target = Path(os.path.realpath(file))  # so that a symbolic link stays, and the file it points to is replaced
+    backup = Path(os.path.realpath(file.with_name(file.name + ".bak")))
+    try:
+        temporary(target).unlink(missing_ok=True)  # left behind by a crash, even if the backup fails
+        try:
+            mode = stat.S_IMODE(target.stat().st_mode)
+        except FileNotFoundError:
+            mode = None  # a new list
+        if mode is not None:
+            for path in (target, backup):
+                if path.exists() and not os.access(path, os.W_OK):
+                    raise PermissionError  # os.replace would replace a write-protected file all the same
+            replace_file(backup, target.read_bytes(), mode)
+        replace_file(target, json.dumps(tasks, indent=2), mode)
+    except OSError:
         raise ValueError("The list can't be saved") from None
 
 

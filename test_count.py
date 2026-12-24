@@ -55,7 +55,7 @@ class CountTest(unittest.TestCase):
         before = (self.file.read_bytes(), self.file.stat().st_mtime_ns)
         self.assertEqual(self.run_program("count").returncode, 0)
         self.assertEqual((self.file.read_bytes(), self.file.stat().st_mtime_ns), before)
-        self.assertEqual(self.files(), ["todo.json"])
+        self.assertEqual(self.files(), ["todo.json", "todo.json.bak"])
 
     def test_another_word_shows_the_help_text(self):
         self.fill()
