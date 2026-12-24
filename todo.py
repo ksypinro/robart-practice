@@ -3,6 +3,7 @@
 python3 todo.py add "Buy milk"
 python3 todo.py list
 python3 todo.py count
+python3 todo.py find milk
 python3 todo.py done 1
 python3 todo.py done 1 3
 python3 todo.py remove 1
@@ -49,11 +50,22 @@ def remove(tasks, number):
     return [task for i, task in enumerate(tasks, 1) if i != number]
 
 
-def show(tasks):
-    """List the open tasks first, then the finished ones. Each task keeps the number of its place in the file."""
+def show(tasks, text="", nothing="Nothing to do"):
+    """List the open tasks first, then the finished ones. Each task keeps the number of its place in the file.
+
+    Only the tasks that contain text are listed, in capitals or not.
+    """
     ordered = sorted(enumerate(tasks, 1), key=lambda item: item[1]["done"])
-    lines = [f"{i}. [{'x' if t['done'] else ' '}] {t['text']}" for i, t in ordered]
-    return "\n".join(lines) or "Nothing to do"
+    found = [(i, t) for i, t in ordered if text.casefold() in t["text"].casefold()]
+    lines = [f"{i}. [{'x' if t['done'] else ' '}] {t['text']}" for i, t in found]
+    return "\n".join(lines) or nothing
+
+
+def find(tasks, text):
+    """List the tasks that contain text."""
+    if not text.strip():
+        raise ValueError("Search for some text")
+    return show(tasks, text, "Nothing found")
 
 
 def count(tasks):
@@ -69,6 +81,8 @@ def main(words, file=FILE):
         return show(tasks)
     if words == ["count"]:
         return count(tasks)
+    if len(words) == 2 and words[0] == "find":
+        return find(tasks, words[1])
     if len(words) == 2 and words[0] == "add":
         tasks = add(tasks, words[1])
     elif len(words) >= 2 and words[0] == "done" and all(word.isdigit() for word in words[1:]):
