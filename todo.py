@@ -15,7 +15,12 @@ FILE = Path(os.environ.get("TODO_FILE") or "todo.json")
 
 
 def load(file):
-    return json.loads(file.read_text()) if file.exists() else []
+    if not file.exists():
+        return []
+    try:
+        return json.loads(file.read_text())
+    except ValueError:  # not JSON, or not even text
+        raise ValueError("todo.json is damaged. Move it away to start a new list") from None
 
 
 def add(tasks, text):
