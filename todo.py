@@ -4,6 +4,7 @@ python3 todo.py add "Buy milk"
 python3 todo.py add "Buy milk" --due 2027-01-31
 python3 todo.py edit 1 "Buy bread"
 python3 todo.py list
+python3 todo.py list --open
 python3 todo.py count
 python3 todo.py find milk
 python3 todo.py done 1
@@ -83,13 +84,15 @@ def edit(tasks, number, text):
     return [{**task, "text": new} if i == number else task for i, task in enumerate(tasks, 1)]
 
 
-def show(tasks, text="", nothing="Nothing to do"):
+def show(tasks, text="", nothing="Nothing to do", only_open=False):
     """List the open tasks first, then the finished ones. Each task keeps the number of its place in the file.
 
-    Only the tasks that contain text are listed, in capitals or not.
+    Only the tasks that contain text are listed, in capitals or not. With only_open, finished tasks are left out.
     """
     ordered = sorted(enumerate(tasks, 1), key=lambda item: item[1]["done"])
     found = [(i, t) for i, t in ordered if text.casefold() in t["text"].casefold()]
+    if only_open:
+        found = [(i, t) for i, t in found if not t["done"]]
     lines = [
         f"{i}. [{'x' if t['done'] else ' '}] {t['text']}" + (f" (due {t['due']})" if "due" in t else "")
         for i, t in found
@@ -115,6 +118,8 @@ def main(words, file=FILE):
     tasks = load(file)
     if words == ["list"]:
         return show(tasks)
+    if words == ["list", "--open"]:
+        return show(tasks, only_open=True)
     if words == ["count"]:
         return count(tasks)
     if len(words) == 2 and words[0] == "find":
