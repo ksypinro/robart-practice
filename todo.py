@@ -6,6 +6,7 @@ python3 todo.py count
 python3 todo.py find milk
 python3 todo.py done 1
 python3 todo.py done 1 3
+python3 todo.py undo 1
 python3 todo.py remove 1
 """
 
@@ -41,6 +42,13 @@ def finish(tasks, number):
     if not 1 <= number <= len(tasks):
         raise ValueError(f"There is no task {number}")
     return [{**task, "done": True} if i == number else task for i, task in enumerate(tasks, 1)]
+
+
+def reopen(tasks, number):
+    """Mark a task as open again. The first one has number 1."""
+    if not 1 <= number <= len(tasks):
+        raise ValueError(f"There is no task {number}")
+    return [{**task, "done": False} if i == number else task for i, task in enumerate(tasks, 1)]
 
 
 def remove(tasks, number):
@@ -88,6 +96,8 @@ def main(words, file=FILE):
     elif len(words) >= 2 and words[0] == "done" and all(word.isdigit() for word in words[1:]):
         for word in words[1:]:
             tasks = finish(tasks, int(word))  # a wrong number stops here, before anything is saved
+    elif len(words) == 2 and words[0] == "undo" and words[1].isdecimal():
+        tasks = reopen(tasks, int(words[1]))
     elif len(words) == 2 and words[0] == "remove" and words[1].isdecimal():
         tasks = remove(tasks, int(words[1]))
     else:
