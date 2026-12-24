@@ -41,6 +41,8 @@ TODO_FILE=work.json python3 todo.py add "Buy milk"
 
 If the list can't be saved, you see "The list can't be saved", and the old list stays as it was. A crash while saving never leaves half a file.
 
+Before each change, the old list is copied to a file with `.bak` behind its name, such as `todo.json.bak`. It replaces the backup before it. If the backup can't be written, the list isn't changed.
+
 Run the tests before you commit:
 
 ```bash

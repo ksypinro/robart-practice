@@ -67,6 +67,7 @@ class SaveTest(unittest.TestCase):
         for words in SAVING:
             with self.subTest(words=words):
                 before = self.write()
+                backup, backup_temp = self.folder / "todo.json.bak", self.folder / "todo.json.bak.tmp"
                 steps, written = [], []
 
                 def spy_open(path, mode="r", *args, **kwargs):
@@ -75,7 +76,8 @@ class SaveTest(unittest.TestCase):
                     return real_open(path, mode, *args, **kwargs)
 
                 def spy_fsync(number):
-                    steps.append(("fsync", self.temp.read_text()))  # all of it has to be flushed by now
+                    temp = backup_temp if backup_temp.exists() else self.temp
+                    steps.append(("fsync", temp.read_text()))  # all of it has to be flushed by now
                     real_fsync(number)
 
                 def spy_replace(source, target):
@@ -85,10 +87,14 @@ class SaveTest(unittest.TestCase):
                 with mock.patch.object(Path, "open", spy_open), mock.patch("os.fsync", spy_fsync), \
                         mock.patch("os.replace", spy_replace), mock.patch("os.open", wraps=real_os_open) as os_open:
                     todo.main(words, self.file)
-                self.assertEqual(written, [self.temp])
+                self.assertEqual(written, [backup_temp, self.temp])
                 self.assertNotIn(self.file, [Path(call.args[0]) for call in os_open.call_args_list])
                 saved = self.file.read_text()
-                self.assertEqual(steps, [("fsync", saved), ("replace", self.temp, self.file, before)])
+                self.assertEqual(steps, [
+                    ("fsync", before.decode()), ("replace", backup_temp, backup, before),
+                    ("fsync", saved), ("replace", self.temp, self.file, before),
+                ])
+                self.assertEqual(backup.read_bytes(), before)
                 self.assertEqual(saved, json.dumps(json.loads(saved), indent=2))
 
     def test_the_temporary_file_is_next_to_the_list_and_gone_afterwards(self):
@@ -100,7 +106,7 @@ class SaveTest(unittest.TestCase):
                 self.assertEqual(replace.call_args.args, (self.folder / f"{name}.tmp", self.folder / name))
                 self.assert_run(["add", "Call Ada"], "1. [ ] Buy milk\n2. [ ] Call Ada\n", value=value)
                 self.assertFalse((self.folder / f"{name}.tmp").exists())
-        self.assertEqual(self.files(), ["lists", "lists/work.json", "todo.json"])
+        self.assertEqual(self.files(), ["lists", "lists/work.json", "lists/work.json.bak", "todo.json", "todo.json.bak"])
 
     def test_a_leftover_temporary_file_is_ignored_and_overwritten(self):
         for leftover in (b'[{"text": "Old", "done": false}]', b'[{"text": "Buy milk", "do', b""):
@@ -110,7 +116,7 @@ class SaveTest(unittest.TestCase):
                 self.assert_run(["list"], "1. [ ] Buy milk\n2. [x] Call Ada\n")
                 self.assertEqual(self.temp.read_bytes(), leftover)
                 self.assert_run(["done", "1"], "1. [x] Buy milk\n2. [x] Call Ada\n")
-                self.assertEqual(self.files(), ["todo.json"])
+                self.assertEqual(self.files(), ["todo.json", "todo.json.bak"])
 
     def test_a_leftover_that_links_to_the_list_does_not_get_the_list_opened(self):
         self.write()
@@ -202,7 +208,7 @@ class SaveTest(unittest.TestCase):
                 self.assertEqual(replace.call_args.args, (self.folder / "lists" / "work.json.tmp", real))
                 self.assertTrue(self.file.is_symlink())
                 self.assertEqual(json.loads(real.read_text())[-1]["text"], "Water plants")
-                self.assertEqual(self.files(), ["lists", "lists/work.json", "todo.json"])
+                self.assertEqual(self.files(), ["lists", "lists/work.json", "todo.json", "todo.json.bak"])
 
     def test_a_link_that_leads_nowhere_but_to_itself_is_kept(self):
         self.file.symlink_to("todo.json")
