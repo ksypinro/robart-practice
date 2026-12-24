@@ -15,6 +15,7 @@ python3 todo.py remove 1
 python3 todo.py star 1
 python3 todo.py move 3 1
 python3 todo.py overdue
+python3 todo.py export tasks.md
 python3 todo.py help
 ```
 

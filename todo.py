@@ -15,6 +15,7 @@ python3 todo.py remove 1
 python3 todo.py star 1
 python3 todo.py move 3 1
 python3 todo.py overdue
+python3 todo.py export tasks.md
 python3 todo.py help
 """
 
@@ -139,21 +140,29 @@ def edit(tasks, number, text):
     return [{**task, "text": new} if i == number else task for i, task in enumerate(tasks, 1)]
 
 
+def in_order(tasks):
+    """Pair each task with the number of its place in the file, the open tasks first, then the finished ones."""
+    return sorted(enumerate(tasks, 1), key=lambda item: item[1]["done"])
+
+
+def written(task):
+    """A task as list shows it, without its number."""
+    return (
+        f"[{'x' if task['done'] else ' '}] {'! ' if task.get('important') else ''}{task['text']}"
+        + (f" (due {task['due']})" if "due" in task else "")
+    )
+
+
 def show(tasks, text="", nothing="Nothing to do", only_open=False, keep=lambda task: True):
     """List the open tasks first, then the finished ones. Each task keeps the number of its place in the file.
 
     Only the tasks that contain text are listed, in capitals or not. With only_open, finished tasks are left out.
     Of those, only the tasks for which keep says yes are listed.
     """
-    ordered = sorted(enumerate(tasks, 1), key=lambda item: item[1]["done"])
-    found = [(i, t) for i, t in ordered if text.casefold() in t["text"].casefold() and keep(t)]
+    found = [(i, t) for i, t in in_order(tasks) if text.casefold() in t["text"].casefold() and keep(t)]
     if only_open:
         found = [(i, t) for i, t in found if not t["done"]]
-    lines = [
-        f"{i}. [{'x' if t['done'] else ' '}] {'! ' if t.get('important') else ''}{t['text']}"
-        + (f" (due {t['due']})" if "due" in t else "")
-        for i, t in found
-    ]
+    lines = [f"{i}. {written(t)}" for i, t in found]
     return "\n".join(lines) or nothing
 
 
@@ -190,6 +199,33 @@ def count(tasks):
     return f"{len(tasks) - done} open, {done} done"
 
 
+def export(tasks, name):
+    """Write the list as a Markdown checklist into a new file called name. Nothing that is there is touched."""
+    if not tasks:
+        return "Nothing to do"
+    cant = f"{name} can't be written"
+    try:
+        data = "".join(f"- {written(task)}\n" for _, task in in_order(tasks)).encode()  # before there is a file
+        out = open(name, "xb")  # x: only a new file
+    except (OSError, ValueError) as error:  # ValueError: a text that UTF-8 can't hold
+        if os.path.lexists(name):
+            raise ValueError(f"{name} already exists") from None
+        folder = Path(name).parent
+        if isinstance(error, (FileNotFoundError, NotADirectoryError)) and not os.path.isdir(folder):
+            raise ValueError(f"There is no folder {folder}") from None
+        raise ValueError(cant) from None
+    try:
+        with out:
+            out.write(data)
+    except OSError:
+        try:
+            os.unlink(name)  # half a file would stand in the way of the next try
+        except OSError:
+            pass  # the message about the export matters more
+        raise ValueError(cant) from None
+    return f"Exported to {name}"
+
+
 def main(words, file=FILE):
     """Carry out one command, and return what to print."""
     tasks = load(file)
@@ -205,6 +241,8 @@ def main(words, file=FILE):
         return count(tasks)
     if words == ["overdue"]:
         return overdue(tasks)
+    if len(words) == 2 and words[0] == "export" and words[1]:
+        return export(tasks, words[1])
     if len(words) == 2 and words[0] == "find":
         return find(tasks, words[1])
     if len(words) == 2 and words[0] == "add":
