@@ -12,6 +12,7 @@ python3 todo.py find milk
 python3 todo.py undo 1
 python3 todo.py remove 1
 python3 todo.py star 1
+python3 todo.py move 3 1
 python3 todo.py help
 ```
 

@@ -12,6 +12,7 @@ python3 todo.py done 1 3
 python3 todo.py undo 1
 python3 todo.py remove 1
 python3 todo.py star 1
+python3 todo.py move 3 1
 python3 todo.py help
 """
 
@@ -92,6 +93,15 @@ def star(tasks, number):
     return [*tasks[:number - 1], task, *tasks[number:]]
 
 
+def move(tasks, number, place):
+    """Give a task the number place, and let the others make room. The first one has number 1."""
+    for wanted in (number, place):
+        if not 1 <= wanted <= len(tasks):
+            raise ValueError(f"There is no task {wanted}")
+    others = remove(tasks, number)
+    return [*others[:place - 1], tasks[number - 1], *others[place - 1:]]
+
+
 def edit(tasks, number, text):
     """Replace the text of a task. The first one has number 1."""
     others = remove(tasks, number)  # says first if there is no such task
@@ -167,6 +177,8 @@ def main(words, file=FILE):
         tasks = remove(tasks, int(words[1]))
     elif len(words) == 2 and words[0] == "star" and words[1].isdecimal():
         tasks = star(tasks, int(words[1]))
+    elif len(words) == 3 and words[0] == "move" and words[1].isdecimal() and words[2].isdecimal():
+        tasks = move(tasks, int(words[1]), int(words[2]))
     else:
         raise ValueError(__doc__.strip())
     if not file.parent.is_dir():
