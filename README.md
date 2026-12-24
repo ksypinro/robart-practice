@@ -6,6 +6,8 @@ A small to-do list for the terminal. It exists so that people and agents can pra
 python3 todo.py add "Buy milk"
 python3 todo.py add "Buy milk" --due 2027-01-31
 python3 todo.py edit 1 "Buy bread"
+python3 todo.py due 1 2027-02-01
+python3 todo.py due 1 none
 python3 todo.py list --open
 python3 todo.py count
 python3 todo.py find milk
