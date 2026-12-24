@@ -3,6 +3,7 @@
 python3 todo.py add "Buy milk"
 python3 todo.py list
 python3 todo.py done 1
+python3 todo.py done 1 3
 """
 
 import json
@@ -41,8 +42,9 @@ def main(words, file=FILE):
         return show(tasks)
     if len(words) == 2 and words[0] == "add":
         tasks = add(tasks, words[1])
-    elif len(words) == 2 and words[0] == "done" and words[1].isdigit():
-        tasks = finish(tasks, int(words[1]))
+    elif len(words) >= 2 and words[0] == "done" and all(word.isdigit() for word in words[1:]):
+        for word in words[1:]:
+            tasks = finish(tasks, int(word))  # a wrong number stops here, before anything is saved
     else:
         raise ValueError(__doc__.strip())
     file.write_text(json.dumps(tasks, indent=2))
