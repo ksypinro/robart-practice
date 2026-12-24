@@ -6,10 +6,11 @@ python3 todo.py done 1
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
-FILE = Path("todo.json")
+FILE = Path(os.environ.get("TODO_FILE") or "todo.json")
 
 
 def load(file):
@@ -45,6 +46,8 @@ def main(words, file=FILE):
         tasks = finish(tasks, int(words[1]))
     else:
         raise ValueError(__doc__.strip())
+    if not file.parent.is_dir():
+        raise ValueError(f"There is no folder {file.parent}")
     file.write_text(json.dumps(tasks, indent=2))
     return show(tasks)
 
