@@ -11,6 +11,7 @@ python3 todo.py done 1
 python3 todo.py done 1 3
 python3 todo.py undo 1
 python3 todo.py remove 1
+python3 todo.py help
 """
 
 import json
@@ -116,6 +117,8 @@ def count(tasks):
 def main(words, file=FILE):
     """Carry out one command, and return what to print."""
     tasks = load(file)
+    if words == ["help"]:
+        return __doc__.strip()
     if words == ["list"]:
         return show(tasks)
     if words == ["list", "--open"]:
