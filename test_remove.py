@@ -1,5 +1,6 @@
 """Removing a task from the list. Run these with: python3 -m unittest"""
 
+import os
 import subprocess
 import sys
 import tempfile
@@ -25,6 +26,7 @@ class RemoveTest(unittest.TestCase):
         return subprocess.run(
             [sys.executable, str(Path(todo.__file__).resolve()), *words],
             cwd=self.file.parent, capture_output=True, text=True,
+            env={**os.environ, "TODO_FILE": ""},  # never the list that the person running the tests has chosen
         )
 
     def test_the_task_is_deleted_and_the_later_ones_move_up(self):
