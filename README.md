@@ -4,6 +4,7 @@ A small to-do list for the terminal. It exists so that people and agents can pra
 
 ```bash
 python3 todo.py add "Buy milk"
+python3 todo.py remove 1
 ```
 
 Set `TODO_FILE` to keep the list in another file than `todo.json`:
