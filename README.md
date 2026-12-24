@@ -6,6 +6,12 @@ A small to-do list for the terminal. It exists so that people and agents can pra
 python3 todo.py add "Buy milk"
 ```
 
+Set `TODO_FILE` to keep the list in another file than `todo.json`:
+
+```bash
+TODO_FILE=work.json python3 todo.py add "Buy milk"
+```
+
 Run the tests before you commit:
 
 ```bash

@@ -3,23 +3,34 @@
 python3 todo.py add "Buy milk"
 python3 todo.py list
 python3 todo.py done 1
+python3 todo.py done 1 3
 """
 
 import json
+import os
 import sys
 from pathlib import Path
 
-FILE = Path("todo.json")
+FILE = Path(os.environ.get("TODO_FILE") or "todo.json")
 
 
 def load(file):
-    return json.loads(file.read_text()) if file.exists() else []
+    if not file.exists():
+        return []
+    try:
+        return json.loads(file.read_text())
+    except ValueError:  # not JSON, or not even text
+        raise ValueError("todo.json is damaged. Move it away to start a new list") from None
 
 
 def add(tasks, text):
     if not text.strip():
         raise ValueError("A task needs some text")
-    return [*tasks, {"text": text.strip(), "done": False}]
+    text = text.strip()
+    for task in tasks:
+        if not task["done"] and task["text"].casefold() == text.casefold():
+            raise ValueError(f'"{task["text"]}" is already on the list')
+    return [*tasks, {"text": text, "done": False}]
 
 
 def finish(tasks, number):
@@ -43,10 +54,13 @@ def main(words, file=FILE):
         return show(tasks)
     if len(words) == 2 and words[0] == "add":
         tasks = add(tasks, words[1])
-    elif len(words) == 2 and words[0] == "done" and words[1].isdigit():
-        tasks = finish(tasks, int(words[1]))
+    elif len(words) >= 2 and words[0] == "done" and all(word.isdigit() for word in words[1:]):
+        for word in words[1:]:
+            tasks = finish(tasks, int(word))  # a wrong number stops here, before anything is saved
     else:
         raise ValueError(__doc__.strip())
+    if not file.parent.is_dir():
+        raise ValueError(f"There is no folder {file.parent}")
     file.write_text(json.dumps(tasks, indent=2))
     return show(tasks)
 
