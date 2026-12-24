@@ -13,6 +13,7 @@ python3 todo.py done 1
 python3 todo.py done 1 3
 python3 todo.py done all
 python3 todo.py undo 1
+python3 todo.py copy 1
 python3 todo.py remove 1
 python3 todo.py star 1
 python3 todo.py move 3 1
@@ -146,6 +147,16 @@ def reopen(tasks, number):
     if not 1 <= number <= len(tasks):
         raise ValueError(f"There is no task {number}")
     return [{**task, "done": False} if i == number else task for i, task in enumerate(tasks, 1)]
+
+
+def copy(tasks, word):
+    """Add the text of a finished task as a new open task. word is its number as typed. The first one has number 1."""
+    number = int(word)
+    if not 1 <= number <= len(tasks):
+        raise ValueError(f"There is no task {word}")
+    if not tasks[number - 1]["done"]:
+        raise ValueError(f"Task {word} is not finished")
+    return add(tasks, tasks[number - 1]["text"])  # only the text, so the star and the due date are left behind
 
 
 def remove(tasks, number):
@@ -376,6 +387,8 @@ def main(words, file=FILE):
             tasks = finish(tasks, int(word))  # a wrong number stops here, before anything is saved
     elif len(words) == 2 and words[0] == "undo" and words[1].isdecimal():
         tasks = reopen(tasks, int(words[1]))
+    elif len(words) == 2 and words[0] == "copy" and words[1].isdecimal():
+        tasks = copy(tasks, words[1])
     elif len(words) == 2 and words[0] == "remove" and words[1].isdecimal():
         tasks = remove(tasks, int(words[1]))
     elif len(words) == 2 and words[0] == "star" and words[1].isdecimal():
