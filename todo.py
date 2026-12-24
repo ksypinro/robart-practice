@@ -17,6 +17,7 @@ python3 todo.py remove 1
 python3 todo.py star 1
 python3 todo.py move 3 1
 python3 todo.py overdue
+python3 todo.py list --by-due
 python3 todo.py export tasks.md
 python3 todo.py import tasks.txt
 python3 todo.py help
@@ -201,6 +202,15 @@ def overdue(tasks):
     return show(tasks, nothing="Nothing overdue", only_open=True, keep=late)
 
 
+def by_due(tasks):
+    """List the open tasks by due date, the earliest first, and then those without one. Numbers stay as in list."""
+    found = sorted(
+        ((i, t) for i, t in enumerate(tasks, 1) if not t["done"]),
+        key=lambda item: ("due" not in item[1], item[1].get("due", "")),  # equal ones stay in the order of the file
+    )
+    return "\n".join(f"{i}. {written(t)}" for i, t in found) or "Nothing to do"
+
+
 def find(tasks, text):
     """List the tasks that contain text."""
     if not text.strip():
@@ -260,6 +270,8 @@ def main(words, file=FILE):
         return show(tasks)
     if words == ["list", "--open"]:
         return show(tasks, only_open=True)
+    if words == ["list", "--by-due"]:
+        return by_due(tasks)
     if words == ["next"]:
         return first_open(tasks)
     if words == ["count"]:
