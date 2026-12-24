@@ -26,6 +26,8 @@ Set `TODO_FILE` to keep the list in another file than `todo.json`:
 TODO_FILE=work.json python3 todo.py add "Buy milk"
 ```
 
+If the list can't be saved, you see "The list can't be saved", and the old list stays as it was. A crash while saving never leaves half a file.
+
 Run the tests before you commit:
 
 ```bash
