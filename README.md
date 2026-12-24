@@ -13,6 +13,7 @@ python3 todo.py count
 python3 todo.py find milk
 python3 todo.py done all
 python3 todo.py undo 1
+python3 todo.py copy 1
 python3 todo.py remove 1
 python3 todo.py star 1
 python3 todo.py move 3 1
@@ -27,6 +28,8 @@ python3 todo.py help
 ```
 
 With `add`, a task can have at most 200 characters. Spaces around the text don't count.
+
+`copy` adds the text of a finished task as a new open task, without its star and due date. The text follows the same rules as with `add`.
 
 `import` adds each line of a text file as an open task and skips empty lines. If one line is refused, nothing is added.
 
