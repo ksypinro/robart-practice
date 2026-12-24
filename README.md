@@ -14,6 +14,8 @@ python3 todo.py remove 1
 python3 todo.py help
 ```
 
+With `add`, a task can have at most 200 characters. Spaces around the text don't count.
+
 Set `TODO_FILE` to keep the list in another file than `todo.json`:
 
 ```bash
