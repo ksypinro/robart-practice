@@ -21,6 +21,7 @@ python3 todo.py help
 import json
 import os
 import re
+import stat
 import sys
 from datetime import date
 from pathlib import Path
@@ -35,6 +36,33 @@ def load(file):
         return json.loads(file.read_text())
     except ValueError:  # not JSON, or not even text
         raise ValueError("todo.json is damaged. Move it away to start a new list") from None
+
+
+def save(tasks, file):
+    """Write the list to a temporary file next to it, and then put that file in its place in one step."""
+    target = Path(os.path.realpath(file))  # so that a symbolic link stays, and the file it points to is replaced
+    temp = target.with_name(target.name + ".tmp")
+    try:
+        temp.unlink(missing_ok=True)  # left behind by a crash
+        try:
+            mode = stat.S_IMODE(target.stat().st_mode)
+        except FileNotFoundError:
+            mode = None  # a new list
+        if mode is not None and not os.access(target, os.W_OK):
+            raise PermissionError  # os.replace would replace a write-protected file all the same
+        with temp.open("x") as out:
+            if mode is not None:
+                temp.chmod(mode)  # before the tasks are in it, so that a private list stays private
+            out.write(json.dumps(tasks, indent=2))
+            out.flush()
+            os.fsync(out.fileno())
+        os.replace(temp, target)
+    except OSError:
+        try:
+            temp.unlink(missing_ok=True)
+        except OSError:
+            pass  # the message about the list matters more
+        raise ValueError("The list can't be saved") from None
 
 
 def is_date(word):
@@ -204,7 +232,7 @@ def main(words, file=FILE):
         raise ValueError(__doc__.strip())
     if not file.parent.is_dir():
         raise ValueError(f"There is no folder {file.parent}")
-    file.write_text(json.dumps(tasks, indent=2))
+    save(tasks, file)
     return show(tasks)
 
 
