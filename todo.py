@@ -16,6 +16,7 @@ python3 todo.py star 1
 python3 todo.py move 3 1
 python3 todo.py overdue
 python3 todo.py export tasks.md
+python3 todo.py import tasks.txt
 python3 todo.py help
 """
 
@@ -226,6 +227,16 @@ def export(tasks, name):
     return f"Exported to {name}"
 
 
+def lines_to_import(name):
+    """Read the lines of the UTF-8 text file called name, without those that are empty or have only spaces."""
+    try:
+        with open(name, encoding="utf-8") as source:
+            text = source.read().removeprefix("\ufeff")  # some editors start a file with this invisible mark
+    except (OSError, ValueError):  # ValueError: not UTF-8 text
+        raise ValueError(f"{name} can't be read") from None
+    return [line for line in text.split("\n") if line.strip()]  # not splitlines, which also splits at a form feed
+
+
 def main(words, file=FILE):
     """Carry out one command, and return what to print."""
     tasks = load(file)
@@ -251,6 +262,12 @@ def main(words, file=FILE):
         tasks = add(tasks, words[1], words[3])
     elif len(words) == 3 and words[0] == "edit" and words[1].isdecimal():
         tasks = edit(tasks, int(words[1]), words[2])
+    elif len(words) == 2 and words[0] == "import" and words[1]:
+        lines = lines_to_import(words[1])
+        if not lines:
+            return show(tasks)  # nothing to add, so nothing is written
+        for line in lines:
+            tasks = add(tasks, line)  # a refused line stops here, before anything is saved
     elif words == ["done", "all"]:
         if all(task["done"] for task in tasks):
             return show(tasks)  # nothing to finish, so nothing is written
