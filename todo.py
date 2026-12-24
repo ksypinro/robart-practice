@@ -101,6 +101,14 @@ def show(tasks, text="", nothing="Nothing to do", only_open=False):
     return "\n".join(lines) or nothing
 
 
+def first_open(tasks):
+    """Show only the open task with the lowest number, as list shows it."""
+    for number, task in enumerate(tasks, 1):
+        if not task["done"]:
+            return show(tasks[:number], only_open=True)  # this is the only open one there, and keeps its number
+    return "Nothing to do"
+
+
 def find(tasks, text):
     """List the tasks that contain text."""
     if not text.strip():
@@ -123,6 +131,8 @@ def main(words, file=FILE):
         return show(tasks)
     if words == ["list", "--open"]:
         return show(tasks, only_open=True)
+    if words == ["next"]:
+        return first_open(tasks)
     if words == ["count"]:
         return count(tasks)
     if len(words) == 2 and words[0] == "find":
