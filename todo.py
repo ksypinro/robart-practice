@@ -1,6 +1,7 @@
 """A small to-do list for the terminal.
 
 python3 todo.py add "Buy milk"
+python3 todo.py edit 1 "Buy bread"
 python3 todo.py list
 python3 todo.py count
 python3 todo.py find milk
@@ -58,6 +59,13 @@ def remove(tasks, number):
     return [task for i, task in enumerate(tasks, 1) if i != number]
 
 
+def edit(tasks, number, text):
+    """Replace the text of a task. The first one has number 1."""
+    others = remove(tasks, number)  # says first if there is no such task
+    new = add(others, text)[-1]["text"]  # the same rules for a text as for a new task
+    return [{**task, "text": new} if i == number else task for i, task in enumerate(tasks, 1)]
+
+
 def show(tasks, text="", nothing="Nothing to do"):
     """List the open tasks first, then the finished ones. Each task keeps the number of its place in the file.
 
@@ -93,6 +101,8 @@ def main(words, file=FILE):
         return find(tasks, words[1])
     if len(words) == 2 and words[0] == "add":
         tasks = add(tasks, words[1])
+    elif len(words) == 3 and words[0] == "edit" and words[1].isdecimal():
+        tasks = edit(tasks, int(words[1]), words[2])
     elif len(words) >= 2 and words[0] == "done" and all(word.isdigit() for word in words[1:]):
         for word in words[1:]:
             tasks = finish(tasks, int(word))  # a wrong number stops here, before anything is saved
