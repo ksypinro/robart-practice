@@ -9,6 +9,7 @@ python3 todo.py count
 python3 todo.py find milk
 python3 todo.py done 1
 python3 todo.py done 1 3
+python3 todo.py done all
 python3 todo.py undo 1
 python3 todo.py remove 1
 python3 todo.py star 1
@@ -168,6 +169,10 @@ def main(words, file=FILE):
         tasks = add(tasks, words[1], words[3])
     elif len(words) == 3 and words[0] == "edit" and words[1].isdecimal():
         tasks = edit(tasks, int(words[1]), words[2])
+    elif words == ["done", "all"]:
+        if all(task["done"] for task in tasks):
+            return show(tasks)  # nothing to finish, so nothing is written
+        tasks = [{**task, "done": True} for task in tasks]
     elif len(words) >= 2 and words[0] == "done" and all(word.isdigit() for word in words[1:]):
         for word in words[1:]:
             tasks = finish(tasks, int(word))  # a wrong number stops here, before anything is saved

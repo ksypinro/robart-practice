@@ -9,6 +9,7 @@ python3 todo.py edit 1 "Buy bread"
 python3 todo.py list --open
 python3 todo.py count
 python3 todo.py find milk
+python3 todo.py done all
 python3 todo.py undo 1
 python3 todo.py remove 1
 python3 todo.py star 1
