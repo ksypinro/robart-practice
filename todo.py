@@ -3,6 +3,8 @@
 python3 todo.py add "Buy milk"
 python3 todo.py add "Buy milk" --due 2027-01-31
 python3 todo.py edit 1 "Buy bread"
+python3 todo.py due 1 2027-02-01
+python3 todo.py due 1 none
 python3 todo.py list
 python3 todo.py list --open
 python3 todo.py count
@@ -141,6 +143,18 @@ def edit(tasks, number, text):
     return [{**task, "text": new} if i == number else task for i, task in enumerate(tasks, 1)]
 
 
+def set_due(tasks, number, due):
+    """Give a task the due date due, or with None take its date away. The first one has number 1."""
+    if not 1 <= number <= len(tasks):
+        raise ValueError(f"There is no task {number}")
+    task = dict(tasks[number - 1])
+    if due:
+        task["due"] = due
+    else:
+        task.pop("due", None)
+    return [*tasks[:number - 1], task, *tasks[number:]]
+
+
 def in_order(tasks):
     """Pair each task with the number of its place in the file, the open tasks first, then the finished ones."""
     return sorted(enumerate(tasks, 1), key=lambda item: item[1]["done"])
@@ -262,6 +276,11 @@ def main(words, file=FILE):
         tasks = add(tasks, words[1], words[3])
     elif len(words) == 3 and words[0] == "edit" and words[1].isdecimal():
         tasks = edit(tasks, int(words[1]), words[2])
+    elif len(words) == 3 and words[0] == "due" and words[1].isdecimal() and (words[2] == "none" or is_date(words[2])):
+        changed = set_due(tasks, int(words[1]), None if words[2] == "none" else words[2])
+        if changed == tasks:
+            return show(tasks)  # the date is already like that, so nothing is written
+        tasks = changed
     elif len(words) == 2 and words[0] == "import" and words[1]:
         lines = lines_to_import(words[1])
         if not lines:
