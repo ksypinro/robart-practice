@@ -19,7 +19,11 @@ def load(file):
 def add(tasks, text):
     if not text.strip():
         raise ValueError("A task needs some text")
-    return [*tasks, {"text": text.strip(), "done": False}]
+    text = text.strip()
+    for task in tasks:
+        if not task["done"] and task["text"].casefold() == text.casefold():
+            raise ValueError(f'"{task["text"]}" is already on the list')
+    return [*tasks, {"text": text, "done": False}]
 
 
 def finish(tasks, number):
