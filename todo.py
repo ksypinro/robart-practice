@@ -30,7 +30,9 @@ def finish(tasks, number):
 
 
 def show(tasks):
-    lines = [f"{i}. [{'x' if t['done'] else ' '}] {t['text']}" for i, t in enumerate(tasks, 1)]
+    """List the open tasks first, then the finished ones. Each task keeps the number of its place in the file."""
+    ordered = sorted(enumerate(tasks, 1), key=lambda item: item[1]["done"])
+    lines = [f"{i}. [{'x' if t['done'] else ' '}] {t['text']}" for i, t in ordered]
     return "\n".join(lines) or "Nothing to do"
 
 
