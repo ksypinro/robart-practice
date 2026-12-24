@@ -44,10 +44,13 @@ def is_date(word):
     return True
 
 
-def add(tasks, text, due=None):
+def add(tasks, text, due=None, limited=True):
+    """Append a new task. With limited, a text of more than 200 characters is refused."""
     if not text.strip():
         raise ValueError("A task needs some text")
     text = text.strip()
+    if limited and len(text) > 200:
+        raise ValueError("A task can have at most 200 characters")
     for task in tasks:
         if not task["done"] and task["text"].casefold() == text.casefold():
             raise ValueError(f'"{task["text"]}" is already on the list')
@@ -81,7 +84,7 @@ def remove(tasks, number):
 def edit(tasks, number, text):
     """Replace the text of a task. The first one has number 1."""
     others = remove(tasks, number)  # says first if there is no such task
-    new = add(others, text)[-1]["text"]  # the same rules for a text as for a new task
+    new = add(others, text, limited=False)[-1]["text"]  # the rules for a new task, but without its length limit
     return [{**task, "text": new} if i == number else task for i, task in enumerate(tasks, 1)]
 
 
