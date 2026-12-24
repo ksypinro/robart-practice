@@ -22,6 +22,7 @@ python3 todo.py export tasks.md
 python3 todo.py import tasks.txt
 python3 todo.py tags
 python3 todo.py list "#home"
+python3 todo.py restore
 python3 todo.py help
 """
 
@@ -91,6 +92,19 @@ def save(tasks, file):
         replace_file(target, json.dumps(tasks, indent=2), mode)
     except OSError:
         raise ValueError("The list can't be saved") from None
+
+
+def restore(file):
+    """Save the tasks of the backup as the list, and show it. The list from just before becomes the new backup."""
+    backup = file.with_name(file.name + ".bak")
+    if not backup.is_file():
+        raise ValueError("There is no backup")
+    try:
+        tasks = load(backup)
+    except ValueError:
+        raise ValueError(f"{backup.name} is damaged. The list was not changed") from None
+    save(tasks, file)  # the list is not read first, so this also works when it is damaged
+    return show(tasks)
 
 
 def is_date(word):
@@ -311,6 +325,8 @@ def lines_to_import(name):
 
 def main(words, file=FILE):
     """Carry out one command, and return what to print."""
+    if words == ["restore"]:
+        return restore(file)  # before the list is read, which fails if it is damaged
     tasks = load(file)
     if words == ["help"]:
         return __doc__.strip()

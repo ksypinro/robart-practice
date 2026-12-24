@@ -22,6 +22,7 @@ python3 todo.py export tasks.md
 python3 todo.py import tasks.txt
 python3 todo.py tags
 python3 todo.py list "#home"
+python3 todo.py restore
 python3 todo.py help
 ```
 
@@ -42,6 +43,8 @@ TODO_FILE=work.json python3 todo.py add "Buy milk"
 If the list can't be saved, you see "The list can't be saved", and the old list stays as it was. A crash while saving never leaves half a file.
 
 Before each change, the old list is copied to a file with `.bak` behind its name, such as `todo.json.bak`. It replaces the backup before it. If the backup can't be written, the list isn't changed.
+
+`restore` brings the list back from this backup, also when the list is damaged or missing. The list from just before becomes the new backup, so a second `restore` takes the first one back.
 
 Run the tests before you commit:
 
