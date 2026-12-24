@@ -14,6 +14,7 @@ python3 todo.py undo 1
 python3 todo.py remove 1
 python3 todo.py star 1
 python3 todo.py move 3 1
+python3 todo.py overdue
 python3 todo.py help
 """
 
@@ -110,13 +111,14 @@ def edit(tasks, number, text):
     return [{**task, "text": new} if i == number else task for i, task in enumerate(tasks, 1)]
 
 
-def show(tasks, text="", nothing="Nothing to do", only_open=False):
+def show(tasks, text="", nothing="Nothing to do", only_open=False, keep=lambda task: True):
     """List the open tasks first, then the finished ones. Each task keeps the number of its place in the file.
 
     Only the tasks that contain text are listed, in capitals or not. With only_open, finished tasks are left out.
+    Of those, only the tasks for which keep says yes are listed.
     """
     ordered = sorted(enumerate(tasks, 1), key=lambda item: item[1]["done"])
-    found = [(i, t) for i, t in ordered if text.casefold() in t["text"].casefold()]
+    found = [(i, t) for i, t in ordered if text.casefold() in t["text"].casefold() and keep(t)]
     if only_open:
         found = [(i, t) for i, t in found if not t["done"]]
     lines = [
@@ -133,6 +135,18 @@ def first_open(tasks):
         if not task["done"]:
             return show(tasks[:number], only_open=True)  # this is the only open one there, and keeps its number
     return "Nothing to do"
+
+
+def overdue(tasks):
+    """List the open tasks that were due before today."""
+    today = date.today()
+
+    def late(task):
+        due = task.get("due")
+        # a file that was changed by hand can hold anything as the due date
+        return isinstance(due, str) and is_date(due) and date.fromisoformat(due) < today
+
+    return show(tasks, nothing="Nothing overdue", only_open=True, keep=late)
 
 
 def find(tasks, text):
@@ -161,6 +175,8 @@ def main(words, file=FILE):
         return first_open(tasks)
     if words == ["count"]:
         return count(tasks)
+    if words == ["overdue"]:
+        return overdue(tasks)
     if len(words) == 2 and words[0] == "find":
         return find(tasks, words[1])
     if len(words) == 2 and words[0] == "add":
