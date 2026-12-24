@@ -1,6 +1,7 @@
 """A small to-do list for the terminal.
 
 python3 todo.py add "Buy milk"
+python3 todo.py add "Buy milk" --due 2027-01-31
 python3 todo.py edit 1 "Buy bread"
 python3 todo.py list
 python3 todo.py count
@@ -13,7 +14,9 @@ python3 todo.py remove 1
 
 import json
 import os
+import re
 import sys
+from datetime import date
 from pathlib import Path
 
 FILE = Path(os.environ.get("TODO_FILE") or "todo.json")
@@ -28,14 +31,28 @@ def load(file):
         raise ValueError("todo.json is damaged. Move it away to start a new list") from None
 
 
-def add(tasks, text):
+def is_date(word):
+    """Say if word is a real calendar date, written as YYYY-MM-DD."""
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", word):
+        return False
+    try:
+        date.fromisoformat(word)
+    except ValueError:  # no such day, such as 30 February
+        return False
+    return True
+
+
+def add(tasks, text, due=None):
     if not text.strip():
         raise ValueError("A task needs some text")
     text = text.strip()
     for task in tasks:
         if not task["done"] and task["text"].casefold() == text.casefold():
             raise ValueError(f'"{task["text"]}" is already on the list')
-    return [*tasks, {"text": text, "done": False}]
+    new = {"text": text, "done": False}
+    if due:
+        new["due"] = due
+    return [*tasks, new]
 
 
 def finish(tasks, number):
@@ -73,7 +90,10 @@ def show(tasks, text="", nothing="Nothing to do"):
     """
     ordered = sorted(enumerate(tasks, 1), key=lambda item: item[1]["done"])
     found = [(i, t) for i, t in ordered if text.casefold() in t["text"].casefold()]
-    lines = [f"{i}. [{'x' if t['done'] else ' '}] {t['text']}" for i, t in found]
+    lines = [
+        f"{i}. [{'x' if t['done'] else ' '}] {t['text']}" + (f" (due {t['due']})" if "due" in t else "")
+        for i, t in found
+    ]
     return "\n".join(lines) or nothing
 
 
@@ -101,6 +121,8 @@ def main(words, file=FILE):
         return find(tasks, words[1])
     if len(words) == 2 and words[0] == "add":
         tasks = add(tasks, words[1])
+    elif len(words) == 4 and words[0] == "add" and words[2] == "--due" and is_date(words[3]):
+        tasks = add(tasks, words[1], words[3])
     elif len(words) == 3 and words[0] == "edit" and words[1].isdecimal():
         tasks = edit(tasks, int(words[1]), words[2])
     elif len(words) >= 2 and words[0] == "done" and all(word.isdigit() for word in words[1:]):
