@@ -21,6 +21,7 @@ python3 todo.py list --by-due
 python3 todo.py export tasks.md
 python3 todo.py import tasks.txt
 python3 todo.py tags
+python3 todo.py list "#home"
 python3 todo.py help
 """
 
@@ -226,13 +227,28 @@ def count(tasks):
     return f"{len(tasks) - done} open, {done} done"
 
 
+def tags_of(text):
+    """The tags in text, in small letters. A tag is a word that starts with # and has more after it."""
+    words = re.split(r"[ \r\n]+", text.lower())
+    return {word for word in words if len(word) > 1 and word.startswith("#")}  # a set: each tag once
+
+
+def is_tag(word):
+    """Say if word is one tag and nothing else."""
+    return tags_of(word) == {word.lower()}
+
+
+def tagged(tasks, tag):
+    """List the tasks with this tag, in capitals or not."""
+    return show(tasks, nothing="Nothing found", keep=lambda task: tag.lower() in tags_of(task["text"]))
+
+
 def tags(tasks):
-    """Say for each tag how many open tasks have it. A tag is a word that starts with # and has more after it."""
+    """Say for each tag how many open tasks have it."""
     found = Counter()
     for task in tasks:
         if not task["done"]:
-            words = re.split(r"[ \r\n]+", task["text"].lower())
-            found.update({word for word in words if len(word) > 1 and word.startswith("#")})  # a set: once per task
+            found.update(tags_of(task["text"]))
     return "\n".join(f"{tag} {number}" for tag, number in sorted(found.items())) or "Nothing found"
 
 
@@ -284,6 +300,8 @@ def main(words, file=FILE):
         return show(tasks, only_open=True)
     if words == ["list", "--by-due"]:
         return by_due(tasks)
+    if len(words) == 2 and words[0] == "list" and is_tag(words[1]):
+        return tagged(tasks, words[1])
     if words == ["next"]:
         return first_open(tasks)
     if words == ["count"]:
