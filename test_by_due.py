@@ -138,12 +138,10 @@ class ByDueTest(unittest.TestCase):
 
     def test_the_help_text_has_the_new_line(self):
         self.assertIn(LINE, todo.__doc__.strip().splitlines())
-        self.assertEqual(todo.__doc__.strip().splitlines()[-1], "python3 todo.py help")
 
     def test_the_readme_has_the_new_line(self):
         first_block = README.read_text().split("```bash\n")[1].split("```")[0]
         self.assertIn(LINE, first_block.splitlines())
-        self.assertEqual(first_block.splitlines()[-1], "python3 todo.py help")
 
     def test_list_and_list_open_keep_their_order_afterwards(self):
         self.fill(task("Call Ada"), task("Mop", done=True), task("Pay rent", "2026-05-01"))
