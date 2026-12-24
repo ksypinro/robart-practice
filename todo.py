@@ -11,6 +11,7 @@ python3 todo.py done 1
 python3 todo.py done 1 3
 python3 todo.py undo 1
 python3 todo.py remove 1
+python3 todo.py star 1
 python3 todo.py help
 """
 
@@ -81,6 +82,16 @@ def remove(tasks, number):
     return [task for i, task in enumerate(tasks, 1) if i != number]
 
 
+def star(tasks, number):
+    """Mark a task as important, or take the mark away if it has one. The first one has number 1."""
+    if not 1 <= number <= len(tasks):
+        raise ValueError(f"There is no task {number}")
+    task = dict(tasks[number - 1])
+    if not task.pop("important", False):
+        task["important"] = True
+    return [*tasks[:number - 1], task, *tasks[number:]]
+
+
 def edit(tasks, number, text):
     """Replace the text of a task. The first one has number 1."""
     others = remove(tasks, number)  # says first if there is no such task
@@ -98,7 +109,8 @@ def show(tasks, text="", nothing="Nothing to do", only_open=False):
     if only_open:
         found = [(i, t) for i, t in found if not t["done"]]
     lines = [
-        f"{i}. [{'x' if t['done'] else ' '}] {t['text']}" + (f" (due {t['due']})" if "due" in t else "")
+        f"{i}. [{'x' if t['done'] else ' '}] {'! ' if t.get('important') else ''}{t['text']}"
+        + (f" (due {t['due']})" if "due" in t else "")
         for i, t in found
     ]
     return "\n".join(lines) or nothing
@@ -153,6 +165,8 @@ def main(words, file=FILE):
         tasks = reopen(tasks, int(words[1]))
     elif len(words) == 2 and words[0] == "remove" and words[1].isdecimal():
         tasks = remove(tasks, int(words[1]))
+    elif len(words) == 2 and words[0] == "star" and words[1].isdecimal():
+        tasks = star(tasks, int(words[1]))
     else:
         raise ValueError(__doc__.strip())
     if not file.parent.is_dir():
