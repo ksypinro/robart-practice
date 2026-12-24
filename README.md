@@ -20,12 +20,15 @@ python3 todo.py overdue
 python3 todo.py list --by-due
 python3 todo.py export tasks.md
 python3 todo.py import tasks.txt
+python3 todo.py tags
 python3 todo.py help
 ```
 
 With `add`, a task can have at most 200 characters. Spaces around the text don't count.
 
 `import` adds each line of a text file as an open task and skips empty lines. If one line is refused, nothing is added.
+
+A word that starts with `#`, such as `#home`, is a tag. `tags` shows each tag of the open tasks with the number of open tasks that have it.
 
 Set `TODO_FILE` to keep the list in another file than `todo.json`:
 
