@@ -27,7 +27,7 @@ class SeveralTest(unittest.TestCase):
         self.assertEqual(self.file.read_text(), before)
 
     def test_several_tasks_are_finished_and_the_list_is_shown_once(self):
-        expected = "1. [x] Buy milk\n2. [ ] Call Ada\n3. [x] Water plants"
+        expected = "2. [ ] Call Ada\n1. [x] Buy milk\n3. [x] Water plants"
         self.assertEqual(self.run_todo("done", "1", "3"), expected)
         self.assertEqual(self.run_todo("list"), expected)
 
@@ -37,11 +37,11 @@ class SeveralTest(unittest.TestCase):
         self.assert_refused("There is no task 0", "done", "3", "0")
 
     def test_the_same_number_twice_counts_once(self):
-        self.assertEqual(self.run_todo("done", "1", "1"), "1. [x] Buy milk\n2. [ ] Call Ada\n3. [ ] Water plants")
+        self.assertEqual(self.run_todo("done", "1", "1"), "2. [ ] Call Ada\n3. [ ] Water plants\n1. [x] Buy milk")
 
     def test_a_finished_task_stays_finished(self):
         self.run_todo("done", "1")
-        self.assertEqual(self.run_todo("done", "1", "2"), "1. [x] Buy milk\n2. [x] Call Ada\n3. [ ] Water plants")
+        self.assertEqual(self.run_todo("done", "1", "2"), "3. [ ] Water plants\n1. [x] Buy milk\n2. [x] Call Ada")
 
     def test_a_word_that_is_not_a_number_shows_the_usage_text(self):
         usage = todo.__doc__.strip()

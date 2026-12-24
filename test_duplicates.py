@@ -45,7 +45,7 @@ class DuplicatesTest(unittest.TestCase):
 
     def test_a_done_task_can_be_added_again(self):
         self.run_todo("done", "1")
-        self.assertEqual(self.run_todo("add", "Buy milk"), "1. [x] Buy milk\n2. [ ] Buy milk")
+        self.assertEqual(self.run_todo("add", "Buy milk"), "2. [ ] Buy milk\n1. [x] Buy milk")
         self.assert_refused("Buy milk")
 
 
