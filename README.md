@@ -11,6 +11,7 @@ python3 todo.py count
 python3 todo.py find milk
 python3 todo.py undo 1
 python3 todo.py remove 1
+python3 todo.py help
 ```
 
 Set `TODO_FILE` to keep the list in another file than `todo.json`:
