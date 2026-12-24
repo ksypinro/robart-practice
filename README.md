@@ -4,6 +4,7 @@ A small to-do list for the terminal. It exists so that people and agents can pra
 
 ```bash
 python3 todo.py add "Buy milk"
+python3 todo.py edit 1 "Buy bread"
 python3 todo.py count
 python3 todo.py find milk
 python3 todo.py undo 1
