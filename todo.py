@@ -8,6 +8,7 @@ python3 todo.py done 1
 python3 todo.py done 1 3
 python3 todo.py undo 1
 python3 todo.py remove 1
+python3 todo.py clear
 """
 
 import json
@@ -58,6 +59,11 @@ def remove(tasks, number):
     return [task for i, task in enumerate(tasks, 1) if i != number]
 
 
+def clear(tasks):
+    """Delete every finished task for good."""
+    return [task for task in tasks if not task["done"]]
+
+
 def show(tasks, text="", nothing="Nothing to do"):
     """List the open tasks first, then the finished ones. Each task keeps the number of its place in the file.
 
@@ -100,6 +106,10 @@ def main(words, file=FILE):
         tasks = reopen(tasks, int(words[1]))
     elif len(words) == 2 and words[0] == "remove" and words[1].isdecimal():
         tasks = remove(tasks, int(words[1]))
+    elif words == ["clear"]:
+        if not any(task["done"] for task in tasks):
+            return show(tasks)  # nothing to delete, so no file is written
+        tasks = clear(tasks)
     else:
         raise ValueError(__doc__.strip())
     if not file.parent.is_dir():
