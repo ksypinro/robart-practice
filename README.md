@@ -10,6 +10,7 @@ python3 todo.py due 1 2027-02-01
 python3 todo.py due 1 none
 python3 todo.py list --open
 python3 todo.py count
+python3 todo.py progress
 python3 todo.py find milk
 python3 todo.py done all
 python3 todo.py undo 1
@@ -30,6 +31,8 @@ python3 todo.py help
 With `add`, a task can have at most 200 characters. Spaces around the text don't count.
 
 `copy` adds the text of a finished task as a new open task, without its star and due date. The text follows the same rules as with `add`.
+
+`progress` shows how much of the list is done, such as `[###-------] 30%`. The percentage is rounded down, so 100% only appears when every task is done.
 
 `import` adds each line of a text file as an open task and skips empty lines. If one line is refused, nothing is added.
 

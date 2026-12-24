@@ -8,6 +8,7 @@ python3 todo.py due 1 none
 python3 todo.py list
 python3 todo.py list --open
 python3 todo.py count
+python3 todo.py progress
 python3 todo.py find milk
 python3 todo.py done 1
 python3 todo.py done 1 3
@@ -272,6 +273,14 @@ def count(tasks):
     return f"{len(tasks) - done} open, {done} done"
 
 
+def progress(tasks):
+    """Show in one line, as a bar and a percentage, how much of the list is done."""
+    if not tasks:
+        return "Nothing to do"
+    percent = 100 * sum(task["done"] for task in tasks) // len(tasks)  # whole numbers only, so always rounded down
+    return f"[{'#' * (percent // 10):-<10}] {percent}%"
+
+
 def tags_of(text):
     """The tags in text, in small letters. A tag is a word that starts with # and has more after it."""
     words = re.split(r"[ \r\n]+", text.lower())
@@ -353,6 +362,8 @@ def main(words, file=FILE):
         return first_open(tasks)
     if words == ["count"]:
         return count(tasks)
+    if words == ["progress"]:
+        return progress(tasks)
     if words == ["overdue"]:
         return overdue(tasks)
     if words == ["tags"]:
