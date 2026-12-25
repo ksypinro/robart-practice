@@ -375,7 +375,9 @@ def main(words, file=FILE):
         return find(tasks, words[1])
     if len(words) == 2 and words[0] == "add":
         tasks = add(tasks, words[1])
-    elif len(words) == 4 and words[0] == "add" and words[2] == "--due" and is_date(words[3]):
+    elif len(words) == 4 and words[0] == "add" and words[2] == "--due":
+        if not is_date(words[3]):
+            raise ValueError("A due date must be a real date like 2027-01-31")  # before the rules for the text
         tasks = add(tasks, words[1], words[3])
     elif len(words) == 3 and words[0] == "edit" and words[1].isdecimal():
         tasks = edit(tasks, int(words[1]), words[2])
