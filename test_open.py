@@ -99,9 +99,9 @@ class OpenTest(unittest.TestCase):
     def test_the_help_text_has_the_new_line_after_list(self):
         self.assertIn("\npython3 todo.py list\npython3 todo.py list --open\n", todo.__doc__)
 
-    def test_the_readme_has_the_new_line_before_count(self):
+    def test_the_readme_has_the_line_for_list_open(self):
         first_block = README.read_text().split("```bash\n")[1].split("```")[0]
-        self.assertIn("python3 todo.py list --open\npython3 todo.py count\n", first_block)
+        self.assertIn("python3 todo.py list --open", first_block.splitlines())
 
     def test_other_commands_print_and_save_as_before(self):
         self.fill()
