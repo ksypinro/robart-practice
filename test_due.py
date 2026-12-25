@@ -11,6 +11,10 @@ from pathlib import Path
 import todo
 
 DATE = "2027-01-31"
+MESSAGE = "A due date must be a real date like 2027-01-31"
+WRONG_DATES = (
+    "2027-02-30", "31.01.2027", "2027-1-31", "20270131", "tomorrow", "none", "", " 2027-01-31", "2027-01-31 ",
+)
 
 
 class DueTest(unittest.TestCase):
@@ -97,20 +101,42 @@ class DueTest(unittest.TestCase):
     def test_wrong_endings_show_the_help_text_and_change_nothing(self):
         self.run_todo("add", "Call Ada", "--due", DATE)
         endings = (
-            ["--due"], ["--due", ""], ["--due", "31.01.2027"], ["--due", "2027-02-30"], ["--due", "2027-1-31"],
-            ["--due", "20270131"], ["--due=2027-01-31"], ["--due", DATE, "x"], ["--DUE", DATE],
+            ["--due"], ["--due=2027-01-31"], ["--due", DATE, "x"], ["--due", "2027-02-30", "x"], ["--DUE", DATE],
         )
         for ending in endings:
             with self.subTest(ending=ending):
                 self.assert_refused(todo.__doc__.strip(), "add", "Buy milk", *ending)
+
+    def test_a_wrong_date_has_its_own_message_and_changes_nothing(self):
+        backup = self.file.with_name("todo.json.bak")
+        self.run_todo("add", "Call Ada")
+        self.run_todo("add", "Water plants")  # so that there is a backup
+        before = backup.read_bytes()
+        for due in WRONG_DATES:
+            with self.subTest(due=due):
+                self.assert_refused(MESSAGE, "add", "Buy milk", "--due", due)
+                self.assertEqual(backup.read_bytes(), before)
+
+    def test_a_wrong_date_creates_no_file(self):
+        for due in WRONG_DATES:
+            with self.subTest(due=due):
+                result = self.run_program("add", "Buy milk", "--due", due)
+                self.assertEqual((result.stdout, result.stderr, result.returncode), ("", MESSAGE + "\n", 1))
+                self.assertEqual(list(self.file.parent.iterdir()), [])
+
+    def test_a_damaged_list_comes_before_a_wrong_date(self):
+        self.file.write_text("not a list")
+        self.assert_refused("todo.json is damaged. Move it away to start a new list",
+                            "add", "Buy milk", "--due", "2027-02-30")
 
     def test_the_rules_for_the_text_stay_and_a_wrong_date_comes_first(self):
         self.run_todo("add", "Buy milk")
         self.assert_refused("A task needs some text", "add", " ", "--due", DATE)
         for due in (DATE, "2026-05-01"):
             self.assert_refused('"Buy milk" is already on the list', "add", " buy MILK ", "--due", due)
-        for text in (" ", "Buy milk"):
-            self.assert_refused(todo.__doc__.strip(), "add", text, "--due", "2027-02-30")
+        for text in ("", " ", "Buy milk", "x" * 201):
+            with self.subTest(text=text):
+                self.assert_refused(MESSAGE, "add", text, "--due", "2027-02-30")
 
     def test_find_does_not_search_the_date(self):
         self.run_todo("add", "Buy milk", "--due", DATE)
