@@ -124,8 +124,8 @@ class LengthTest(unittest.TestCase):
     def test_the_readme_names_the_limit(self):
         readme = (Path(todo.__file__).resolve().parent / "README.md").read_text()
         between = readme.split("\n```\n", 1)[1].split("\nSet `TODO_FILE`")[0]
-        self.assertIn("With `add`, a task can have at most 200 characters. Spaces around the text don't count.",
-                      between.splitlines())
+        self.assertIn("With `add` and `edit`, a task can have at most 200 characters. Spaces around the text don't count. "
+                      "Longer tasks that are already in the list still work.", between.splitlines())
 
 
 if __name__ == "__main__":
