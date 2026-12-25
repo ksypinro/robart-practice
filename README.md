@@ -29,7 +29,7 @@ python3 todo.py restore
 python3 todo.py help
 ```
 
-With `add`, a task can have at most 200 characters. Spaces around the text don't count.
+With `add` and `edit`, a task can have at most 200 characters. Spaces around the text don't count. Longer tasks that are already in the list still work.
 
 `copy` adds the text of a finished task as a new open task, without its star and due date. The text follows the same rules as with `add`.
 
