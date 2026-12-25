@@ -82,11 +82,16 @@ class LengthTest(unittest.TestCase):
             with self.subTest(ending=ending):
                 self.assert_refused(MESSAGE, "add", TOO_LONG, *ending)
 
-    def test_edit_still_saves_a_text_of_201_characters(self):
+    def test_edit_refuses_a_text_of_201_characters(self):
         self.run_todo("add", "Buy milk")
-        result = self.run_program("edit", "1", TOO_LONG)
-        self.assertEqual((result.stdout, result.stderr, result.returncode), (f"1. [ ] {TOO_LONG}\n", "", 0))
-        self.assertEqual(todo.load(self.file), [{"text": TOO_LONG, "done": False}])
+        self.assert_refused(MESSAGE, "edit", "1", TOO_LONG)
+        self.assert_refused(MESSAGE, "edit", "1", f"  {TOO_LONG}  ")
+        self.assert_refused("There is no task 9", "edit", "9", TOO_LONG)
+
+    def test_edit_saves_200_characters_without_the_spaces_around_them(self):
+        self.run_todo("add", "Buy milk")
+        self.assertEqual(self.run_todo("edit", "1", f"  {LONGEST}  "), f"1. [ ] {LONGEST}")
+        self.assertEqual(todo.load(self.file), [{"text": LONGEST, "done": False}])
 
     def test_a_longer_task_already_in_the_file_works_as_before(self):
         self.file.write_text(json.dumps([{"text": TOO_LONG, "done": False}]))
@@ -108,6 +113,13 @@ class LengthTest(unittest.TestCase):
                 self.assertEqual(self.run_todo(*words), expected)
                 self.assertEqual(todo.load(self.file)[0]["text"], TOO_LONG)
         self.assertEqual(self.run_todo("remove", "1"), "Nothing to do")
+
+    def test_a_longer_task_can_be_changed_with_the_other_commands(self):
+        self.file.write_text(json.dumps([{"text": TOO_LONG, "done": False}, {"text": "Call Ada", "done": False}]))
+        for words in (["star", "1"], ["due", "1", DUE], ["due", "1", "none"], ["move", "1", "2"]):
+            with self.subTest(words=words):
+                self.assertIn(TOO_LONG, self.run_todo(*words))
+        self.assertIn("2. [ ] ! Buy milk", self.run_todo("edit", "2", "Buy milk"))
 
     def test_the_readme_names_the_limit(self):
         readme = (Path(todo.__file__).resolve().parent / "README.md").read_text()
