@@ -9,7 +9,9 @@ from pathlib import Path
 
 import todo
 
+README = Path(todo.__file__).resolve().parent / "README.md"
 HELP = todo.__doc__.strip() + "\n"
+LINE = "python3 todo.py next"
 DAMAGED = "todo.json is damaged. Move it away to start a new list\n"
 FILLED = '[{"text": "Buy milk", "done": true}, {"text": "Call Ada", "done": false}]'
 
@@ -96,6 +98,13 @@ class NextTest(unittest.TestCase):
                 with self.subTest(content=content, words=words):
                     self.file.write_bytes(content)
                     self.assert_run(words, "", DAMAGED, 1)
+
+    def test_the_help_text_has_the_line_for_next(self):
+        self.assertIn(LINE, todo.__doc__.strip().splitlines())
+
+    def test_the_readme_has_the_line_for_next(self):
+        first_block = README.read_text().split("```bash\n")[1].split("```")[0]
+        self.assertIn(LINE, first_block.splitlines())
 
 
 if __name__ == "__main__":
