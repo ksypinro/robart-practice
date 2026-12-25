@@ -77,7 +77,7 @@ class LengthTest(unittest.TestCase):
 
     def test_a_wrong_ending_comes_first_and_the_length_before_a_duplicate(self):
         self.file.write_text(json.dumps([{"text": TOO_LONG, "done": False}]))
-        self.assert_refused(todo.__doc__.strip(), "add", TOO_LONG, "--due", "2027-02-30")
+        self.assert_refused("A due date must be a real date like 2027-01-31", "add", TOO_LONG, "--due", "2027-02-30")
         for ending in ENDINGS:
             with self.subTest(ending=ending):
                 self.assert_refused(MESSAGE, "add", TOO_LONG, *ending)
