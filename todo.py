@@ -7,6 +7,7 @@ python3 todo.py due 1 2027-02-01
 python3 todo.py due 1 none
 python3 todo.py list
 python3 todo.py list --open
+python3 todo.py next
 python3 todo.py count
 python3 todo.py progress
 python3 todo.py find milk
