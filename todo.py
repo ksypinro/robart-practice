@@ -9,6 +9,7 @@ python3 todo.py list
 python3 todo.py list --open
 python3 todo.py list --done
 python3 todo.py next
+python3 todo.py show 1
 python3 todo.py count
 python3 todo.py progress
 python3 todo.py find milk
@@ -241,6 +242,13 @@ def first_open(tasks):
     return "Nothing to do"
 
 
+def single(tasks, number):
+    """Show only the task with this number, as list shows it. The first one has number 1."""
+    if not 1 <= number <= len(tasks):
+        raise ValueError(f"There is no task {number}")
+    return f"{number}. {written(tasks[number - 1])}"
+
+
 def overdue(tasks):
     """List the open tasks that were due before today."""
     today = date.today()
@@ -364,6 +372,8 @@ def main(words, file=FILE):
         return tagged(tasks, words[1])
     if words == ["next"]:
         return first_open(tasks)
+    if len(words) == 2 and words[0] == "show" and words[1].isdecimal():
+        return single(tasks, int(words[1]))
     if words == ["count"]:
         return count(tasks)
     if words == ["progress"]:
