@@ -17,6 +17,7 @@ python3 todo.py done 1
 python3 todo.py done 1 3
 python3 todo.py done all
 python3 todo.py undo 1
+python3 todo.py undo all
 python3 todo.py copy 1
 python3 todo.py remove 1
 python3 todo.py remove 1 3
@@ -413,6 +414,10 @@ def main(words, file=FILE):
     elif len(words) >= 2 and words[0] == "done" and all(word.isdigit() for word in words[1:]):
         for word in words[1:]:
             tasks = finish(tasks, int(word))  # a wrong number stops here, before anything is saved
+    elif words == ["undo", "all"]:
+        if not any(task["done"] for task in tasks):
+            return show(tasks)  # nothing to open again, so nothing is written
+        tasks = [{**task, "done": False} for task in tasks]
     elif len(words) == 2 and words[0] == "undo" and words[1].isdecimal():
         tasks = reopen(tasks, int(words[1]))
     elif len(words) == 2 and words[0] == "copy" and words[1].isdecimal():

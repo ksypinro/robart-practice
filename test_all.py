@@ -106,7 +106,7 @@ class AllTest(unittest.TestCase):
 
     def test_what_is_left_out_is_still_a_mistake(self):
         self.write_untouched()
-        for words in (["undo", "all"], ["remove", "all"], ["star", "all"], ["done", "--all"], ["done", "*"]):
+        for words in (["remove", "all"], ["star", "all"], ["done", "--all"], ["done", "*"]):
             with self.subTest(words=words):
                 self.assert_mistake(words, HELP)
 
