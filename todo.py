@@ -19,6 +19,7 @@ python3 todo.py done all
 python3 todo.py undo 1
 python3 todo.py copy 1
 python3 todo.py remove 1
+python3 todo.py remove 1 3
 python3 todo.py star 1
 python3 todo.py move 3 1
 python3 todo.py overdue
@@ -416,8 +417,12 @@ def main(words, file=FILE):
         tasks = reopen(tasks, int(words[1]))
     elif len(words) == 2 and words[0] == "copy" and words[1].isdecimal():
         tasks = copy(tasks, words[1])
-    elif len(words) == 2 and words[0] == "remove" and words[1].isdecimal():
-        tasks = remove(tasks, int(words[1]))
+    elif len(words) >= 2 and words[0] == "remove" and all(word.isdecimal() for word in words[1:]):
+        numbers = [int(word) for word in words[1:]]
+        for number in numbers:
+            remove(tasks, number)  # a wrong number stops here, the first one as typed, before anything is saved
+        for number in sorted(set(numbers), reverse=True):  # from the end, so that the other numbers stay right
+            tasks = remove(tasks, number)
     elif len(words) == 2 and words[0] == "star" and words[1].isdecimal():
         tasks = star(tasks, int(words[1]))
     elif len(words) == 3 and words[0] == "move" and words[1].isdecimal() and words[2].isdecimal():
