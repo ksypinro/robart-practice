@@ -9,6 +9,7 @@ python3 todo.py due 1 2027-02-01
 python3 todo.py due 1 none
 python3 todo.py due 1 today
 python3 todo.py due 1 tomorrow
+python3 todo.py postpone 1 7
 python3 todo.py list
 python3 todo.py list --open
 python3 todo.py list --done
@@ -247,6 +248,26 @@ def due_date(word):
     return None if word == "none" else word
 
 
+def postpone(tasks, task_word, days_word):
+    """Move the due date of a task some days later. The first one has number 1.
+
+    Both words are written with the digits 0 to 9, as typed, and days_word is not 0.
+    """
+    # int refuses thousands of digits, so the length is checked before it
+    number = task_word.lstrip("0") or "0"
+    if len(number) > len(str(len(tasks))) or not 1 <= int(number) <= len(tasks):
+        raise ValueError(f"There is no task {number}")
+    due = tasks[int(number) - 1].get("due")
+    # a file that was changed by hand can hold anything as the due date
+    if not isinstance(due, str) or not is_date(due):
+        raise ValueError(f"Task {number} has no due date")
+    old = date.fromisoformat(due)
+    days = days_word.lstrip("0")
+    if len(days) > 7 or int(days) > (date.max - old).days:  # the whole calendar has less than 10 million days
+        raise ValueError("The new due date is too late")
+    return set_due(tasks, int(number), (old + timedelta(days=int(days))).isoformat())
+
+
 def in_order(tasks):
     """Pair each task with the number of its place in the file, the open tasks first, then the finished ones."""
     return sorted(enumerate(tasks, 1), key=lambda item: item[1]["done"])
@@ -469,6 +490,10 @@ def main(words, file=FILE):
         if changed == tasks:
             return show(tasks)  # the date is already like that, so nothing is written
         tasks = changed
+    elif len(words) == 3 and words[0] == "postpone" and all(
+        re.fullmatch(r"[0-9]+", word) for word in words[1:]
+    ) and words[2].strip("0"):  # 0 days, however it is written, is not a number of days
+        tasks = postpone(tasks, words[1], words[2])
     elif len(words) == 2 and words[0] == "import" and words[1]:
         lines = lines_to_import(words[1])
         if not lines:

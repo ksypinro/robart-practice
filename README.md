@@ -12,6 +12,7 @@ python3 todo.py due 1 2027-02-01
 python3 todo.py due 1 none
 python3 todo.py due 1 today
 python3 todo.py due 1 tomorrow
+python3 todo.py postpone 1 7
 python3 todo.py list --open
 python3 todo.py list --done
 python3 todo.py list --star
@@ -46,6 +47,8 @@ With `add` and `edit`, a task can have at most 200 characters. Spaces around the
 `append` adds words to the end of the text of a task, with a space between. The whole text follows the same rules as with `edit`.
 
 `copy` adds the text of a finished task as a new open task, without its star and due date. The text follows the same rules as with `add`.
+
+`postpone` moves the due date of a task later by a number of days, counted from its current due date. A task without a due date can't be postponed.
 
 `progress` shows how much of the list is done, such as `[###-------] 30%`. The percentage is rounded down, so 100% only appears when every task is done.
 
