@@ -29,6 +29,7 @@ python3 todo.py move 3 1
 python3 todo.py swap 1 3
 python3 todo.py overdue
 python3 todo.py today
+python3 todo.py week
 python3 todo.py list --by-due
 python3 todo.py export tasks.md
 python3 todo.py import tasks.txt
@@ -45,6 +46,8 @@ With `add` and `edit`, a task can have at most 200 characters. Spaces around the
 `copy` adds the text of a finished task as a new open task, without its star and due date. The text follows the same rules as with `add`.
 
 `progress` shows how much of the list is done, such as `[###-------] 30%`. The percentage is rounded down, so 100% only appears when every task is done.
+
+`week` shows the open tasks that are due from today until six days from now.
 
 `import` adds each line of a text file as an open task and skips empty lines. If one line is refused, nothing is added.
 

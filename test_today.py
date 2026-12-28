@@ -162,7 +162,7 @@ class TodayTest(unittest.TestCase):
 
     def test_nothing_that_was_left_out_of_the_ticket_is_a_command(self):
         self.fill(task("Buy milk", DAY))
-        for words in (["today", "2027-01-31"], ["today", "#home"], ["today", "--star"], ["tomorrow"], ["week"]):
+        for words in (["today", "2027-01-31"], ["today", "#home"], ["today", "--star"], ["tomorrow"]):
             with self.subTest(words=words):
                 self.assert_run(words, "", HELP, 1)
         self.assert_run(["due", "1", "today"], "", HELP, 1)
