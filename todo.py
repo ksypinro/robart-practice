@@ -29,6 +29,7 @@ python3 todo.py move 3 1
 python3 todo.py swap 1 3
 python3 todo.py overdue
 python3 todo.py today
+python3 todo.py week
 python3 todo.py list --by-due
 python3 todo.py export tasks.md
 python3 todo.py import tasks.txt
@@ -296,6 +297,18 @@ def due_today(tasks):
     return show(tasks, nothing="Nothing due today", only_open=True, keep=lambda task: task.get("due") == today)
 
 
+def due_this_week(tasks):
+    """List the open tasks that are due from today until six days from now."""
+    today = date.today()
+
+    def soon(task):
+        due = task.get("due")
+        # a file that was changed by hand can hold anything as the due date
+        return isinstance(due, str) and is_date(due) and 0 <= (date.fromisoformat(due) - today).days <= 6
+
+    return show(tasks, nothing="Nothing due this week", only_open=True, keep=soon)
+
+
 def by_due(tasks):
     """List the open tasks by due date, the earliest first, and then those without one. Numbers stay as in list."""
     found = sorted(
@@ -419,6 +432,8 @@ def main(words, file=FILE):
         return overdue(tasks)
     if words == ["today"]:
         return due_today(tasks)
+    if words == ["week"]:
+        return due_this_week(tasks)
     if words == ["tags"]:
         return tags(tasks)
     if len(words) == 2 and words[0] == "export" and words[1]:
