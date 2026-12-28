@@ -7,6 +7,8 @@ python3 todo.py edit 1 "Buy bread"
 python3 todo.py append 1 "and bread"
 python3 todo.py due 1 2027-02-01
 python3 todo.py due 1 none
+python3 todo.py due 1 today
+python3 todo.py due 1 tomorrow
 python3 todo.py list
 python3 todo.py list --open
 python3 todo.py list --done
@@ -45,10 +47,11 @@ import re
 import stat
 import sys
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 FILE = Path(os.environ.get("TODO_FILE") or "todo.json")
+DAYS_AHEAD = {"today": 0, "tomorrow": 1}  # the words that due takes for a date
 
 
 def load(file):
@@ -235,6 +238,13 @@ def set_due(tasks, number, due):
     else:
         task.pop("due", None)
     return [*tasks[:number - 1], task, *tasks[number:]]
+
+
+def due_date(word):
+    """The due date that word stands for in due: a date written as YYYY-MM-DD, or None for none."""
+    if word in DAYS_AHEAD:
+        return (date.today() + timedelta(days=DAYS_AHEAD[word])).isoformat()
+    return None if word == "none" else word
 
 
 def in_order(tasks):
@@ -452,8 +462,10 @@ def main(words, file=FILE):
         tasks = edit(tasks, int(words[1]), words[2])
     elif len(words) == 3 and words[0] == "append" and words[1].isdecimal():
         tasks = append(tasks, int(words[1]), words[2])
-    elif len(words) == 3 and words[0] == "due" and words[1].isdecimal() and (words[2] == "none" or is_date(words[2])):
-        changed = set_due(tasks, int(words[1]), None if words[2] == "none" else words[2])
+    elif len(words) == 3 and words[0] == "due" and words[1].isdecimal() and (
+        words[2] == "none" or words[2] in DAYS_AHEAD or is_date(words[2])
+    ):
+        changed = set_due(tasks, int(words[1]), due_date(words[2]))
         if changed == tasks:
             return show(tasks)  # the date is already like that, so nothing is written
         tasks = changed

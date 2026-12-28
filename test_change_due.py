@@ -110,7 +110,7 @@ class ChangeDueTest(unittest.TestCase):
         for words in (
             [], ["1"], [DATE], ["none"], ["1", DATE, "x"], ["1", "none", "x"], ["1", "2", DATE],
             ["x", DATE], ["-1", DATE], ["1.5", "none"], ["", DATE], ["²", DATE], [DATE, "1"],
-            ["1", "2027-02-30"], ["1", "01.02.2027"], ["1", "2027-2-1"], ["1", "tomorrow"], ["1", ""],
+            ["1", "2027-02-30"], ["1", "01.02.2027"], ["1", "2027-2-1"], ["1", ""],
             ["1", "None"], ["1", "NONE"], ["1", "--due"],
         ):
             with self.subTest(words=words):

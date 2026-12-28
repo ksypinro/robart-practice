@@ -10,6 +10,8 @@ python3 todo.py edit 1 "Buy bread"
 python3 todo.py append 1 "and bread"
 python3 todo.py due 1 2027-02-01
 python3 todo.py due 1 none
+python3 todo.py due 1 today
+python3 todo.py due 1 tomorrow
 python3 todo.py list --open
 python3 todo.py list --done
 python3 todo.py list --star
