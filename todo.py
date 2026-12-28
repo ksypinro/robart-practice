@@ -26,6 +26,7 @@ python3 todo.py remove 1
 python3 todo.py remove 1 3
 python3 todo.py star 1
 python3 todo.py move 3 1
+python3 todo.py swap 1 3
 python3 todo.py overdue
 python3 todo.py list --by-due
 python3 todo.py export tasks.md
@@ -194,6 +195,16 @@ def move(tasks, number, place):
             raise ValueError(f"There is no task {wanted}")
     others = remove(tasks, number)
     return [*others[:place - 1], tasks[number - 1], *others[place - 1:]]
+
+
+def swap(tasks, first, second):
+    """Let two tasks change places. The first one has number 1."""
+    for wanted in (first, second):
+        if not 1 <= wanted <= len(tasks):
+            raise ValueError(f"There is no task {wanted}")
+    changed = list(tasks)
+    changed[first - 1], changed[second - 1] = tasks[second - 1], tasks[first - 1]
+    return changed
 
 
 def edit(tasks, number, text):
@@ -452,6 +463,11 @@ def main(words, file=FILE):
         tasks = star(tasks, int(words[1]))
     elif len(words) == 3 and words[0] == "move" and words[1].isdecimal() and words[2].isdecimal():
         tasks = move(tasks, int(words[1]), int(words[2]))
+    elif len(words) == 3 and words[0] == "swap" and words[1].isdecimal() and words[2].isdecimal():
+        changed = swap(tasks, int(words[1]), int(words[2]))
+        if changed == tasks:
+            return show(tasks)  # the order is already like that, so nothing is written
+        tasks = changed
     else:
         raise ValueError(__doc__.strip())
     if not file.parent.is_dir():
