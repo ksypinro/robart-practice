@@ -9,6 +9,7 @@ python3 todo.py due 1 none
 python3 todo.py list
 python3 todo.py list --open
 python3 todo.py list --done
+python3 todo.py list --star
 python3 todo.py next
 python3 todo.py show 1
 python3 todo.py count
@@ -371,6 +372,8 @@ def main(words, file=FILE):
         return show(tasks, only_open=True)
     if words == ["list", "--done"]:
         return show(tasks, nothing="Nothing found", keep=lambda task: task["done"])
+    if words == ["list", "--star"]:
+        return show(tasks, nothing="Nothing found", keep=lambda task: task.get("important"))
     if words == ["list", "--by-due"]:
         return by_due(tasks)
     if len(words) == 2 and words[0] == "list" and is_tag(words[1]):
