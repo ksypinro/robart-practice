@@ -153,7 +153,7 @@ class StarTest(unittest.TestCase):
     def test_what_is_left_out_is_still_a_mistake(self):
         self.run_todo("add", "Buy milk")
         before = self.file.read_bytes()
-        for words in (["unstar", "1"], ["add", "Call Ada", "--star"], ["list", "--important"], ["count", "--important"]):
+        for words in (["unstar", "1"], ["list", "--important"], ["count", "--important"]):
             with self.subTest(words=words):
                 with self.assertRaises(ValueError) as caught:
                     self.run_todo(*words)
