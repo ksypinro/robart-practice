@@ -17,6 +17,7 @@ python3 todo.py list --star
 python3 todo.py next
 python3 todo.py show 1
 python3 todo.py count
+python3 todo.py count "#home"
 python3 todo.py progress
 python3 todo.py find milk
 python3 todo.py done 1
@@ -381,9 +382,14 @@ def is_tag(word):
     return tags_of(word) == {word.lower()}
 
 
+def has_tag(task, tag):
+    """Say if the task has this tag, in capitals or not."""
+    return tag.lower() in tags_of(task["text"])
+
+
 def tagged(tasks, tag):
-    """List the tasks with this tag, in capitals or not."""
-    return show(tasks, nothing="Nothing found", keep=lambda task: tag.lower() in tags_of(task["text"]))
+    """List the tasks with this tag."""
+    return show(tasks, nothing="Nothing found", keep=lambda task: has_tag(task, tag))
 
 
 def tags(tasks):
@@ -457,6 +463,8 @@ def main(words, file=FILE):
         return single(tasks, int(words[1]))
     if words == ["count"]:
         return count(tasks)
+    if len(words) == 2 and words[0] == "count" and is_tag(words[1]):
+        return count([task for task in tasks if has_tag(task, words[1])])
     if words == ["progress"]:
         return progress(tasks)
     if words == ["overdue"]:
