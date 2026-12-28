@@ -4,6 +4,7 @@ python3 todo.py add "Buy milk"
 python3 todo.py add "Buy milk" --due 2027-01-31
 python3 todo.py add "Buy milk" --star
 python3 todo.py edit 1 "Buy bread"
+python3 todo.py append 1 "and bread"
 python3 todo.py due 1 2027-02-01
 python3 todo.py due 1 none
 python3 todo.py list
@@ -200,6 +201,15 @@ def edit(tasks, number, text):
     others = remove(tasks, number)  # says first if there is no such task
     new = add(others, text)[-1]["text"]  # the rules for a new task
     return [{**task, "text": new} if i == number else task for i, task in enumerate(tasks, 1)]
+
+
+def append(tasks, number, words):
+    """Add words to the end of the text of a task, with a space between. The first one has number 1."""
+    if not 1 <= number <= len(tasks):
+        raise ValueError(f"There is no task {number}")
+    if not words.strip():
+        raise ValueError("A task needs some text")  # the old text would hide from edit that there are no words
+    return edit(tasks, number, f"{tasks[number - 1]['text']} {words.strip()}")
 
 
 def set_due(tasks, number, due):
@@ -404,6 +414,8 @@ def main(words, file=FILE):
         tasks = add(tasks, words[1], important=True)
     elif len(words) == 3 and words[0] == "edit" and words[1].isdecimal():
         tasks = edit(tasks, int(words[1]), words[2])
+    elif len(words) == 3 and words[0] == "append" and words[1].isdecimal():
+        tasks = append(tasks, int(words[1]), words[2])
     elif len(words) == 3 and words[0] == "due" and words[1].isdecimal() and (words[2] == "none" or is_date(words[2])):
         changed = set_due(tasks, int(words[1]), None if words[2] == "none" else words[2])
         if changed == tasks:
