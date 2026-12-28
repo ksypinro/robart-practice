@@ -2,6 +2,7 @@
 
 python3 todo.py add "Buy milk"
 python3 todo.py add "Buy milk" --due 2027-01-31
+python3 todo.py add "Buy milk" --star
 python3 todo.py edit 1 "Buy bread"
 python3 todo.py due 1 2027-02-01
 python3 todo.py due 1 none
@@ -125,7 +126,7 @@ def is_date(word):
     return True
 
 
-def add(tasks, text, due=None):
+def add(tasks, text, due=None, important=False):
     """Append a new task."""
     if not text.strip():
         raise ValueError("A task needs some text")
@@ -138,6 +139,8 @@ def add(tasks, text, due=None):
     new = {"text": text, "done": False}
     if due:
         new["due"] = due
+    if important:
+        new["important"] = True
     return [*tasks, new]
 
 
@@ -394,6 +397,8 @@ def main(words, file=FILE):
         if not is_date(words[3]):
             raise ValueError("A due date must be a real date like 2027-01-31")  # before the rules for the text
         tasks = add(tasks, words[1], words[3])
+    elif len(words) == 3 and words[0] == "add" and words[2] == "--star":
+        tasks = add(tasks, words[1], important=True)
     elif len(words) == 3 and words[0] == "edit" and words[1].isdecimal():
         tasks = edit(tasks, int(words[1]), words[2])
     elif len(words) == 3 and words[0] == "due" and words[1].isdecimal() and (words[2] == "none" or is_date(words[2])):
