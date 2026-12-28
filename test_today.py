@@ -165,7 +165,7 @@ class TodayTest(unittest.TestCase):
         for words in (["today", "2027-01-31"], ["today", "#home"], ["today", "--star"], ["tomorrow"]):
             with self.subTest(words=words):
                 self.assert_run(words, "", HELP, 1)
-        self.assert_run(["due", "1", "today"], "", HELP, 1)
+        self.assert_run(["due", "1", "today"], "1. [ ] Buy milk (due 2027-01-31)\n", "", 0)
         self.assert_run(
             ["add", "Mop", "--due", "today"], "", "A due date must be a real date like 2027-01-31\n", 1
         )
