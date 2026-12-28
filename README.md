@@ -19,6 +19,7 @@ python3 todo.py list --star
 python3 todo.py next
 python3 todo.py show 1
 python3 todo.py count
+python3 todo.py count "#home"
 python3 todo.py progress
 python3 todo.py find milk
 python3 todo.py done all
@@ -59,6 +60,8 @@ With `add` and `edit`, a task can have at most 200 characters. Spaces around the
 A word that starts with `#`, such as `#home`, is a tag. `tags` shows each tag of the open tasks with the number of open tasks that have it.
 
 `list "#home"` shows only the tasks with this tag, open and finished. Keep the quotes: without them, many terminals ignore everything after the `#`, and you see the whole list.
+
+`count "#home"` counts only the tasks with this tag, open and finished.
 
 Set `TODO_FILE` to keep the list in another file than `todo.json`:
 
