@@ -17,6 +17,7 @@ python3 todo.py progress
 python3 todo.py find milk
 python3 todo.py done all
 python3 todo.py undo 1
+python3 todo.py undo all
 python3 todo.py copy 1
 python3 todo.py remove 1
 python3 todo.py remove 1 3
