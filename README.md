@@ -11,6 +11,7 @@ python3 todo.py due 1 2027-02-01
 python3 todo.py due 1 none
 python3 todo.py list --open
 python3 todo.py list --done
+python3 todo.py list --star
 python3 todo.py next
 python3 todo.py show 1
 python3 todo.py count
