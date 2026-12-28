@@ -124,7 +124,7 @@ class OpenTest(unittest.TestCase):
 
     def test_what_is_left_out_is_still_refused(self):
         self.fill()
-        for words in (["list", "--done"], ["list", "-o"], ["find", "milk", "--open"], ["count", "--open"]):
+        for words in (["list", "-o"], ["find", "milk", "--open"], ["count", "--open"]):
             with self.subTest(words=words):
                 self.assert_fails(words, todo.__doc__.strip())
 
