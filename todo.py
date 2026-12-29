@@ -40,6 +40,7 @@ python3 todo.py export tasks.md
 python3 todo.py import tasks.txt
 python3 todo.py tags
 python3 todo.py list "#home"
+python3 todo.py rename "#home" "#house"
 python3 todo.py restore
 python3 todo.py help
 """
@@ -402,6 +403,24 @@ def tags(tasks):
     return "\n".join(f"{tag} {number}" for tag, number in sorted(found.items())) or "Nothing found"
 
 
+def rename(tasks, old, new):
+    """Change the tag old into the tag new in every task that has it. old is found in capitals or not."""
+    changed = []
+    for task in tasks:
+        parts = re.split(r"([ \r\n]+)", task["text"])  # in brackets, so the spaces and line breaks are kept
+        changed.append({**task, "text": "".join(new if part.lower() == old.lower() else part for part in parts)})
+    if any(len(after["text"]) > 200 for before, after in zip(tasks, changed) if after != before):
+        raise ValueError("A task can have at most 200 characters")
+    first = {}  # for each new text of an open task: the old and the new text of the lowest-numbered one
+    for before, after in zip(tasks, changed):
+        if not after["done"]:
+            was = before["text"].casefold()
+            other, text = first.setdefault(after["text"].casefold(), (was, after["text"]))
+            if other != was:
+                raise ValueError(f'"{text}" is already on the list')
+    return changed
+
+
 def export(tasks, name):
     """Write the list as a Markdown checklist into a new file called name. Nothing that is there is touched."""
     if not tasks:
@@ -505,6 +524,13 @@ def main(words, file=FILE):
         re.fullmatch(r"[0-9]+", word) for word in words[1:]
     ) and words[2].strip("0"):  # 0 days, however it is written, is not a number of days
         tasks = postpone(tasks, words[1], words[2])
+    elif len(words) == 3 and words[0] == "rename" and is_tag(words[1]) and is_tag(words[2]):
+        if not any(has_tag(task, words[1]) for task in tasks):
+            return "Nothing found"
+        changed = rename(tasks, words[1], words[2])
+        if changed == tasks:
+            return show(tasks)  # every text is already like that, so nothing is written
+        tasks = changed
     elif len(words) == 2 and words[0] == "import" and words[1]:
         lines = lines_to_import(words[1])
         if not lines:
