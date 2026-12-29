@@ -19,6 +19,7 @@ python3 todo.py show 1
 python3 todo.py count
 python3 todo.py count "#home"
 python3 todo.py progress
+python3 todo.py progress "#home"
 python3 todo.py find milk
 python3 todo.py done 1
 python3 todo.py done 1 3
@@ -363,10 +364,10 @@ def count(tasks):
     return f"{len(tasks) - done} open, {done} done"
 
 
-def progress(tasks):
-    """Show in one line, as a bar and a percentage, how much of the list is done."""
+def progress(tasks, nothing="Nothing to do"):
+    """Show in one line, as a bar and a percentage, how many of the tasks are done. Without tasks, return nothing."""
     if not tasks:
-        return "Nothing to do"
+        return nothing
     percent = 100 * sum(task["done"] for task in tasks) // len(tasks)  # whole numbers only, so always rounded down
     return f"[{'#' * (percent // 10):-<10}] {percent}%"
 
@@ -467,6 +468,8 @@ def main(words, file=FILE):
         return count([task for task in tasks if has_tag(task, words[1])])
     if words == ["progress"]:
         return progress(tasks)
+    if len(words) == 2 and words[0] == "progress" and is_tag(words[1]):
+        return progress([task for task in tasks if has_tag(task, words[1])], "Nothing found")
     if words == ["overdue"]:
         return overdue(tasks)
     if words == ["today"]:

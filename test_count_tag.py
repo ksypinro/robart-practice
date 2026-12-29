@@ -142,7 +142,7 @@ class CountTagTest(unittest.TestCase):
     def test_what_the_change_does_not_include(self):
         self.assertIn(LINE, HELP.splitlines())  # the help text that knows about count with a tag
         self.fill(task("Mop #home", done=True), task("Do #homework #work"))
-        self.assert_run(["progress", "#home"], "", HELP, 1)
+        self.assert_run(["progress", "#home"], "[##########] 100%\n")
         self.assert_run(["find", "#home"], "2. [ ] Do #homework #work\n1. [x] Mop #home\n")
         self.assert_run(["tags"], "#homework 1\n#work 1\n")
         self.assert_run(["list", "#home"], "1. [x] Mop #home\n")

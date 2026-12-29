@@ -21,6 +21,7 @@ python3 todo.py show 1
 python3 todo.py count
 python3 todo.py count "#home"
 python3 todo.py progress
+python3 todo.py progress "#home"
 python3 todo.py find milk
 python3 todo.py done all
 python3 todo.py undo 1
@@ -62,6 +63,8 @@ A word that starts with `#`, such as `#home`, is a tag. `tags` shows each tag of
 `list "#home"` shows only the tasks with this tag, open and finished. Keep the quotes: without them, many terminals ignore everything after the `#`, and you see the whole list.
 
 `count "#home"` counts only the tasks with this tag, open and finished.
+
+`progress "#home"` shows how much of the tasks with this tag is done, open and finished tasks counted together.
 
 Set `TODO_FILE` to keep the list in another file than `todo.json`:
 
