@@ -40,6 +40,7 @@ python3 todo.py export tasks.md
 python3 todo.py import tasks.txt
 python3 todo.py tags
 python3 todo.py list "#home"
+python3 todo.py rename "#home" "#house"
 python3 todo.py restore
 python3 todo.py help
 ```
@@ -65,6 +66,8 @@ A word that starts with `#`, such as `#home`, is a tag. `tags` shows each tag of
 `count "#home"` counts only the tasks with this tag, open and finished.
 
 `progress "#home"` shows how much of the tasks with this tag is done, open and finished tasks counted together.
+
+`rename "#home" "#house"` changes a tag in every task that has it, open and finished. If other tasks already have the new tag, the two groups become one.
 
 Set `TODO_FILE` to keep the list in another file than `todo.json`:
 
